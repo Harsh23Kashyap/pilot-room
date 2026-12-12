@@ -1,0 +1,53 @@
+{
+  "conference": {
+    "rows": 433,
+    "pool": 43,
+    "test": 43,
+    "tail": 86,
+    "frequency": 2.412,
+    "original_pickle_sha256": "499445daad18188c08a2bfa16013e7657bf1e0c7cb0a72b4539c04852c50fe5e",
+    "checkpoint_sha256": "ae265623b3b97db730d7532ecbac8b108def232ca5f7d01ba5cbca32a99bf4be",
+    "safe_numeric_npz_sha256": "d9f4c2234916cc687cdc154a3b1377cbedd10c93b9b8d8873e01e3179d3e9ca8",
+    "checkpoint_keys": [
+      "iterations",
+      "coarse_model_state_dict",
+      "fine_model_state_dict",
+      "optimizer_state_dict"
+    ],
+    "source_index_compatibility": "LegacyInt64Index mapped to numeric pandasIndex"
+  },
+  "bedroom": {
+    "rows": 975,
+    "pool": 97,
+    "test": 98,
+    "tail": 195,
+    "frequency": 2.412,
+    "original_pickle_sha256": "638f2b8f5ff7c773c52b6c44de0f6d4c443d5e00a8821ea8f383079b8e344368",
+    "checkpoint_sha256": "79ab9e58632653eda388495206b0afe71cb99e4b9ba8ba288ae070bd98d50206",
+    "safe_numeric_npz_sha256": "856808e1faa73de9a9f311f0eacd9ebe24700fbd0a61d9423e171589d612057b",
+    "checkpoint_keys": [
+      "iterations",
+      "coarse_model_state_dict",
+      "fine_model_state_dict",
+      "optimizer_state_dict"
+    ],
+    "source_index_compatibility": "LegacyInt64Index mapped to numeric pandasIndex"
+  },
+  "office": {
+    "rows": 1907,
+    "pool": 190,
+    "test": 191,
+    "tail": 381,
+    "frequency": 2.412,
+    "original_pickle_sha256": "c9209e5e399c1d92515a143bf6ff3364255bd9975ca226309249ac05490d5f63",
+    "checkpoint_sha256": "b16111fd07567182b47b253bb4b6874520e5cd42b06f5a2e730e640b1c0e106e",
+    "safe_numeric_npz_sha256": "dc222e48ae83fa1f095f8135667be6c2cb2b694f5fd4302cc6d7f66f0df60d5e",
+    "checkpoint_keys": [
+      "iterations",
+      "coarse_model_state_dict",
+      "fine_model_state_dict",
+      "optimizer_state_dict"
+    ],
+    "source_index_compatibility": "LegacyInt64Index mapped to numeric pandasIndex"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "analytical_checks": 28,
+  "source_bodies_exact": true,
+  "numpy_synthesizer_matches": true,
+  "no_checkpoint_predictions_scored": true
+}

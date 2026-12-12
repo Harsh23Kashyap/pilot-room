@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#162d35" />
+    <meta
+      name="description"
+      content="A measured comparison of pilot selection for calibrating NeWRF's released simulated wireless channels."
+    />
+    <title>Pilot Room · Wireless calibration study</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to calibration desk</a>
+    <header>
+      <a class="wordmark" href="#">P<span class="signal">◉</span>LOT ROOM</a>
+      <nav aria-label="Main">
+        <a href="#desk">Try the desk</a><a href="#evidence">Study & sources</a
+        ><button id="theme" aria-pressed="false">Dark view</button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Wireless measurements / NeWRF</p>
+          <h1>
+            Where would you<br />
+            measure next?
+          </h1>
+          <p class="lead">
+            A channel model can suggest which locations to use for calibration.
+            Here, eight high-energy predictions beat hash selection in three
+            simulated rooms.
+          </p>
+          <a class="action" href="#desk"
+            >Place the pilots <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <aside class="result">
+          <span class="eyebrow">Registered comparison</span
+          ><strong>−0.0573</strong>
+          <p>mean NMSE difference<br />predicted-energy minus hash</p>
+          <div class="interval" aria-hidden="true">
+            <i></i><b></b><em>0</em>
+          </div>
+          <p class="small">
+            95% interval [−0.0764, −0.0405]<br />Eight pilots · 20 dB noise ·
+            three rooms
+          </p>
+        </aside>
+      </section>
+      <div class="boundary">
+        <b>Simulation, with known arrival directions.</b> This uses released
+        checkpoints and channels. Their original training receiver IDs are
+        unknown. It does not establish hardware performance.
+      </div>
+      <section id="desk" tabindex="-1" class="desk">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">01 / Calibration desk</p>
+            <h2>A few measurements. A different fit.</h2>
+          </div>
+          <button id="pulse">Trace the pilots</button>
+        </div>
+        <p class="guide">
+          Choose a room and a measurement strategy. Select a test location to
+          see its predicted and target channel. The map is a top-down projection
+          of receiver coordinates, not a floor plan.
+        </p>
+        <div class="controls">
+          <label
+            >Room<select id="room">
+              <option value="conference">Conference</option>
+              <option value="bedroom">Bedroom</option>
+              <option value="office">Office</option>
+            </select></label
+          ><label
+            >Pilots<select id="budget">
+              <option>1</option>
+              <option>4</option>
+              <option selected>8</option>
+              <option>16</option>
+            </select></label
+          ><label
+            >Measurement strategy<select id="selector">
+              <option value="predicted-energy">Predicted energy</option>
+              <option value="hash">Hash order</option>
+              <option value="spatial">Spatial spread</option>
+            </select></label
+          ><label
+            >Calibration<select id="estimator">
+              <option value="complex-LS">Least squares</option>
+              <option value="phase-only">Phase only</option>
+              <option value="raw">Raw prediction · no pilots</option>
+            </select></label
+          >
+        </div>
+        <details class="stress">
+          <summary>Change the synthetic offset and measurement noise</summary>
+          <div class="controls">
+            <label
+              >Gain<select id="gain">
+                <option>0.5</option>
+                <option selected>1</option>
+                <option>2</option>
+              </select></label
+            ><label
+              >Phase offset<select id="phase">
+                <option value="0">0°</option>
+                <option value="30">30°</option>
+                <option value="90" selected>90°</option>
+                <option value="180">180°</option>
+              </select></label
+            ><label
+              >Pilot noise<select id="noise">
+                <option value="1">20 dB</option>
+                <option value="0">Clean</option>
+              </select></label
+            ><label
+              >Fixed noise draw<select id="seed">
+                <option>0</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+                <option>7</option>
+                <option>8</option>
+                <option>9</option>
+              </select></label
+            >
+          </div>
+          <p class="small">
+            Noise is added to pilot measurements only. Test targets remain
+            noiseless. The gain and phase offset apply to every channel in the
+            room.
+          </p>
+        </details>
+        <p id="status" role="status">Loading saved measurements…</p>
+        <button id="retry" hidden>Retry loading</button>
+        <div id="workspace" hidden>
+          <div class="workgrid">
+            <section class="map-panel">
+              <div class="panel-head">
+                <h3>Receiver map</h3>
+                <span id="counts"></span>
+              </div>
+              <svg
+                id="map"
+                viewBox="0 0 640 420"
+                role="img"
+                aria-label="Top-down receiver map"
+              ></svg>
+              <div class="legend">
+                <span><i class="dot candidate"></i>Candidate</span
+                ><span><i class="dot pilot"></i>Pilot</span
+                ><span><i class="dot test"></i>Test</span
+                ><span><i class="dot selected"></i>Selected test</span>
+              </div>
+              <label class="test-select"
+                >Test location<select id="point"></select
+              ></label>
+              <div class="stepper">
+                <button id="prev">← Previous</button
+                ><button id="next">Next →</button>
+              </div>
+              <p id="location" class="small"></p>
+            </section>
+            <section class="channel-panel">
+              <div class="panel-head">
+                <h3>Complex channel</h3>
+                <span id="point-id"></span>
+              </div>
+              <svg
+                id="phasor"
+                viewBox="0 0 400 340"
+                role="img"
+                aria-label="Complex-plane channel vectors"
+              ></svg>
+              <div class="legend">
+                <span><i class="line target"></i>Target</span
+                ><span><i class="line calibrated"></i>Calibrated</span
+                ><span><i class="line raw"></i>Raw model</span>
+              </div>
+              <dl id="values"></dl>
+              <p class="small">
+                Axes rescale to this location. Values are channel amplitudes;
+                the target includes the selected synthetic offset.
+              </p>
+            </section>
+          </div>
+          <section class="comparison">
+            <div>
+              <p class="eyebrow">This room / this noise draw</p>
+              <h3>How much error remains?</h3>
+              <p class="small">
+                NMSE over every test location. Lower is better. Compare
+                selectors with the same pilot budget and estimator.
+              </p>
+            </div>
+            <div>
+              <svg
+                id="bars"
+                viewBox="0 0 590 200"
+                role="img"
+                aria-label="Test NMSE by measurement strategy"
+              ></svg>
+              <table>
+                <caption class="sr">
+                  Exact NMSE values
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Strategy</th>
+                    <th scope="col">Test NMSE</th>
+                  </tr>
+                </thead>
+                <tbody id="metrics"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="review">
+            <div>
+              <h3>Keep a review note</h3>
+              <p id="note-preview">No note yet.</p>
+            </div>
+            <div class="review-actions">
+              <button id="edit">Edit note</button
+              ><button id="undo" disabled>Undo note</button
+              ><button id="export" class="action">
+                Export this comparison ↓
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="evidence" class="evidence">
+        <p class="eyebrow">02 / What this adds</p>
+        <h2>A measurement choice, with controls.</h2>
+        <p class="lead">
+          The extension compares where to measure before fitting one complex
+          scalar. It uses conventional calibration, with a frozen protocol and
+          independently checked outputs.
+        </p>
+        <details>
+          <summary>The finding, including the stronger control</summary>
+          <p>
+            At the registered eight-pilot setting, predicted-energy selection
+            reduced mean NMSE against hash selection in every room. Across 332
+            test locations, mean error fell at 224 and rose at 108. The office
+            result nearly tied spatial spread.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Registered setting: gain 1, phase 90°, 20 dB pilot noise,
+                complex least squares, mean of ten draws
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Room</th>
+                  <th scope="col">Energy</th>
+                  <th scope="col">Hash</th>
+                  <th scope="col">Spatial</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Conference</th>
+                  <td>0.008550</td>
+                  <td>0.009587</td>
+                  <td>0.008791</td>
+                </tr>
+                <tr>
+                  <th scope="row">Bedroom</th>
+                  <td>0.077090</td>
+                  <td>0.191652</td>
+                  <td>0.134219</td>
+                </tr>
+                <tr>
+                  <th scope="row">Office</th>
+                  <td>0.367176</td>
+                  <td>0.423623</td>
+                  <td>0.367269</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The equal-room energy-minus-hash difference was −0.057349 NMSE. The
+            95% interval [−0.076415, −0.040519] resamples test locations within
+            these rooms, keeping the ten fixed noise draws together. It does not
+            include new-room, training or hardware uncertainty.
+          </p>
+        </details>
+        <details>
+          <summary>How the comparison works</summary>
+          <p>
+            Each room's final 20% of released receiver IDs was split by a
+            deterministic hash into a pilot pool and a disjoint test set. Energy
+            selection ranks model predictions by magnitude. Spatial selection
+            starts at the first hash location and repeatedly takes the farthest
+            remaining location from those already chosen. Neither selection uses
+            target channel magnitudes.
+          </p>
+          <p>
+            The calibration coefficient is fitted from the selected pilot
+            predictions and synthetic measurements. Complex least squares can
+            adjust gain and phase; phase-only calibration has unit magnitude.
+            The raw reference collects no pilots. Every arm shares the same
+            per-location noise draw.
+          </p>
+          <p>
+            Actual CPU inference ran on 662 receivers. The saved study contains
+            18,000 calibration records and 1,992,000 test errors. An independent
+            checker reconstructed coefficients, selections and errors; a second
+            checker reconstructed all summaries and the primary interval. Fresh
+            checkpoint inference reproduced the prediction files exactly.
+          </p>
+        </details>
+        <details>
+          <summary>Limits and useful next experiments</summary>
+          <p>
+            These are simulated rooms and supplied checkpoints with unknown
+            training receiver IDs. The calibration split is disjoint, but test
+            points may have appeared in the original training. Inference uses
+            known ground-truth arrival directions, not the paper's
+            direction-search procedure.
+          </p>
+          <p>
+            A common synthetic offset does not represent location-dependent
+            drift or unreliable phases during training. This is not a new
+            estimator, new training run, physical collection or exact paper
+            benchmark reproduction. Released sample counts and some evaluation
+            defaults differ from the paper; the full findings list them.
+          </p>
+          <p>
+            A useful follow-up would test a preregistered selector on new rooms
+            with measured pilot noise and inferred directions. That experiment
+            has not run. The current desk can help inspect the saved tradeoffs
+            and identify cases where a measurement strategy fails.
+          </p>
+        </details>
+        <details>
+          <summary>Paper, code and complete evidence</summary>
+          <p>
+            Based on
+            <a href="https://proceedings.mlr.press/v235/lu24j.html"
+              >NeWRF, ICML 2024</a
+            >, by Haofan Lu, Christopher Vattheuer, Baharan Mirzasoleiman and
+            Omid Abari.
+            <a href="https://github.com/LuHaofan/NeWRF"
+              >Original implementation</a
+            >
+            pinned at 78feb384, MIT licensed, © Haofan Lu 2024.
+          </p>
+          <p>
+            <a href="FINDINGS.md">Complete findings</a> ·
+            <a href="https://github.com/Harsh23Kashyap/pilot-room"
+              >Study repository and saved evidence</a
+            >
+          </p>
+          <p>
+            The first data conversion rejected floating-point office IDs; exact
+            integral values were verified and canonicalized before inference.
+            The failed intake and amendment were retained. No rows or channels
+            were changed.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Pilot Room · Harsh Kashyap</span
+      ><a href="https://github.com/Harsh23Kashyap/pilot-room"
+        >Code & evidence ↗</a
+      >
+    </footer>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form method="dialog">
+        <h2 id="editor-title">Your review note</h2>
+        <p>
+          Stored in this browser and included in your export. It does not change
+          the study.
+        </p>
+        <label
+          >Note<textarea id="note" rows="6" maxlength="4000"></textarea>
+        </label>
+        <p id="storage-status" class="small"></p>
+        <div class="review-actions">
+          <button value="cancel">Cancel</button
+          ><button type="button" id="save" class="action">Save note</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

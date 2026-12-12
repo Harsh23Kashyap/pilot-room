@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "rooms": [
+    {
+      "environment": "conference",
+      "sha256": "40503ec918d087413927a5d15cbfd03047aef7db0b5877677959c75765303c82",
+      "receivers": 86,
+      "exact_bytes": true
+    },
+    {
+      "environment": "bedroom",
+      "sha256": "d05aaf70fc50d768649703e680578a1b67539921c2eb74a16602e57405066f05",
+      "receivers": 195,
+      "exact_bytes": true
+    },
+    {
+      "environment": "office",
+      "sha256": "3f57fb76c9f2604c15481fdaf119fd3f875e7656f9e5cd321f9678117a9c8256",
+      "receivers": 381,
+      "exact_bytes": true
+    }
+  ],
+  "scope": "Fresh CPU inference from the same released checkpoints and safe numeric inputs; not retraining or cross-platform verification"
+}

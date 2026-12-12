@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "receivers": 662,
+  "calibration_records": 18000,
+  "test_squared_errors": 1992000,
+  "independent": "numpy and scalar-complex operations; no study inference/calibration imports",
+  "scope": "Recorded source model outputs and calibration; fresh checkpoint inference separately verified"
+}

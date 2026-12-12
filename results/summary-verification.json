@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "primary_rooms": 3,
+  "bootstrap_draws": 2000,
+  "secondary_groups": 1800,
+  "method": "Independent scalar aggregation and sequential bootstrap draws from sealed raw records"
+}
